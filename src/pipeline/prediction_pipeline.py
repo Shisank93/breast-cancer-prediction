@@ -54,7 +54,8 @@ class PredictionPipeline:
             # Perform inference
             pred_class = int(self.model.predict(scaled_features)[0])
             probabilities = self.model.predict_proba(scaled_features)[0]
-            confidence = float(probabilities[pred_class])
+            class_index = list(self.model.classes_).index(pred_class)
+            confidence = float(probabilities[class_index])
             
             # Map classes: 0 = Malignant, 1 = Benign
             pred_label = "Benign" if pred_class == 1 else "Malignant"
