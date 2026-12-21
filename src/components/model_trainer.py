@@ -1,3 +1,4 @@
+import inspect
 import os
 import sys
 import numpy as np
@@ -47,12 +48,18 @@ class ModelTrainer:
                 f"penalty={self.model_trainer_config.penalty}"
             )
             
+            regularization = {"penalty": self.model_trainer_config.penalty}
+            if "penalty" not in inspect.signature(LogisticRegression).parameters:
+                if self.model_trainer_config.penalty != "l2":
+                    raise ValueError("This scikit-learn version requires explicit migration for non-L2 regularization")
+                regularization = {"l1_ratio": 0.0}
+
             lr_model = LogisticRegression(
                 C=self.model_trainer_config.c_param,
                 max_iter=self.model_trainer_config.max_iter,
                 solver=self.model_trainer_config.solver,
-                penalty=self.model_trainer_config.penalty,
-                random_state=42
+                random_state=42,
+                **regularization
             )
             
             # Train model
