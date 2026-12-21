@@ -1,6 +1,6 @@
-# OncoPredict AI: Breast Cancer Diagnostic & MLOps Assistant
+# OncoPredict AI: Breast Cancer Classification | ML Engineering Project
 
-OncoPredict AI is an end-to-end, enterprise-grade Machine Learning web application designed to predict whether a breast tumor is **Benign** or **Malignant** using the **Breast Cancer Wisconsin Diagnostic Dataset**. 
+OncoPredict AI is an educational end-to-end machine learning web application designed to predict whether a breast tumor is **Benign** or **Malignant** using the **Breast Cancer Wisconsin Diagnostic Dataset**. 
 
 This system implements clean architecture patterns, modular pipeline configurations, strict schema validation, database query tracking, automated evaluations, and visual frontend dashboards.
 
@@ -15,7 +15,7 @@ graph TD
     C -->|Fail| E[Raise CustomException & Halt]
     D -->|Training| F[artifacts/model_trainer/model.pkl]
     F -->|Testing & Metrics| G[artifacts/model_evaluation/evaluation_report.json]
-    G -->|Acceptance Accuracy >= 92%| H[Production Inference State]
+    G -->|Acceptance Accuracy >= 92%| H[Prototype inference eligibility]
 ```
 
 ---
@@ -23,7 +23,7 @@ graph TD
 ## 2. System Architecture Diagram
 ```mermaid
 graph LR
-    User[Clinician / Browser client] -->|HTML/JSON| FastAPI[FastAPI Backend Application]
+    User[Browser client] -->|HTML/JSON| FastAPI[FastAPI Backend Application]
     FastAPI -->|Check Parameters| Pydantic[Pydantic Input Validation]
     Pydantic -->|Valid Data| PredictPipeline[Prediction Pipeline]
     PredictPipeline -->|Standardize| Scaler[scaler.pkl]
@@ -38,7 +38,7 @@ graph LR
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as Clinician
+    actor User as Demo user
     participant App as FastAPI Server
     participant Pipe as Prediction Pipeline
     participant DB as SQLite DB
@@ -61,7 +61,7 @@ sequenceDiagram
 
 ## 4. Directory Structure Explanation
 ```text
-BReast_cancer_dataset/
+breast-cancer-prediction/
 ├── .github/workflows/         # CI/CD pipelines configuration
 │   └── main.yml               # Automated PyTest & Docker builds
 ├── app/                       # FastAPI web service layer
@@ -97,8 +97,8 @@ BReast_cancer_dataset/
 ### Local Development Setup
 1. **Clone the repository and enter the directory**:
    ```bash
-   git clone <repository_url>
-   cd BReast_cancer_dataset
+   git clone https://github.com/Shisank93/breast-cancer-prediction.git
+   cd breast-cancer-prediction
    ```
 2. **Create and activate a virtual environment**:
    ```bash
@@ -121,7 +121,7 @@ BReast_cancer_dataset/
    Open your browser to `http://127.0.0.1:8000`.
 
 ### Docker Deployment
-The Dockerfile is optimized for production. It copies variables, builds dependencies, and runs model training inside the container environment.
+The Dockerfile packages the prototype for reproducible local execution. It copies variables, builds dependencies, and runs model training inside the container environment.
 
 1. **Build the Docker Image**:
    ```bash
@@ -153,21 +153,20 @@ The Dockerfile is optimized for production. It copies variables, builds dependen
   }
   ```
 
-### Run Prediction (JSON REST API equivalent)
+### Run Prediction (HTML form)
 * **URL**: `/predict`
 * **Method**: `POST`
-* **Payload Type**: Form data (or JSON equivalent)
+* **Payload Type**: Form data
 * **Parameters**: 30 numeric fields (e.g. `mean_radius`, `worst_perimeter`, etc.).
 
 ---
 
 ## 7. Model Performance Metrics
-Our Logistic Regression model evaluated on the Wisconsin dataset split achieves:
-* **Accuracy**: **98.25%**
-* **Precision**: **98.61%**
-* **Recall**: **98.61%**
-* **F1-Score**: **98.61%**
-* **ROC-AUC**: **99.54%**
+The evaluation pipeline reports accuracy, malignant-class precision, recall, F1, ROC-AUC and a confusion matrix. Regenerate the report using `python verify_pipeline_phase3.py`; previous benign-class metrics are not directly comparable. The 92% accuracy gate is an educational threshold, not evidence of clinical safety.
+
+## Testing and responsible use
+
+Run `python -m pytest -v` after generating model artifacts. GitHub Actions is configured to train the model, run tests and build the Docker image. This prototype is not clinically validated and must not be used for diagnosis or treatment decisions. Use only public dataset examples or synthetic inputs; the application stores submitted feature values in SQLite. Model scores are not validated clinical probabilities.
 
 ---
 

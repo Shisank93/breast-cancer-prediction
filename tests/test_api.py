@@ -56,3 +56,12 @@ def test_prediction_flow():
         response = client.post("/predict", data=invalid_data)
         assert response.status_code == 200
         assert "Validation Errors" in response.text
+
+
+@pytest.mark.parametrize("value", [float("inf"), float("-inf"), float("nan")])
+def test_schema_rejects_nonfinite_values(value):
+    from pydantic import ValidationError
+    sample = PredictionInput.model_config["json_schema_extra"]["example"].copy()
+    sample["mean_radius"] = value
+    with pytest.raises(ValidationError):
+        PredictionInput(**sample)
