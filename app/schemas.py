@@ -39,6 +39,7 @@ class PredictionInput(BaseModel):
     worst_fractal_dimension: float = Field(..., gt=0, description="Worst or largest mean value of the fractal dimension")
 
     model_config = {
+        "allow_inf_nan": False,
         "json_schema_extra": {
             "example": {
                 "mean_radius": 17.99,
