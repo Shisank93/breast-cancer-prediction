@@ -61,17 +61,19 @@ class ModelEvaluation:
             # Predict labels and probabilities
             logger.info("Generating predictions on test set...")
             y_pred = model.predict(X_test)
-            y_prob = model.predict_proba(X_test)[:, 1]
+            malignant_index = list(model.classes_).index(0)
+            y_prob = model.predict_proba(X_test)[:, malignant_index]
+            y_malignant = (y_test == 0).astype(int)
             
             # Compute classification metrics
             logger.info("Computing classification metrics...")
             acc = accuracy_score(y_test, y_pred)
-            prec = precision_score(y_test, y_pred, average="binary")
-            rec = recall_score(y_test, y_pred, average="binary")
-            f1 = f1_score(y_test, y_pred, average="binary")
-            auc = roc_auc_score(y_test, y_prob)
+            prec = precision_score(y_test, y_pred, average="binary", pos_label=0, zero_division=0)
+            rec = recall_score(y_test, y_pred, average="binary", pos_label=0, zero_division=0)
+            f1 = f1_score(y_test, y_pred, average="binary", pos_label=0, zero_division=0)
+            auc = roc_auc_score(y_malignant, y_prob)
             
-            cm = confusion_matrix(y_test, y_pred)
+            cm = confusion_matrix(y_test, y_pred, labels=[0, 1])
             report_dict = classification_report(y_test, y_pred, output_dict=True)
             report_str = classification_report(y_test, y_pred)
             
@@ -95,7 +97,7 @@ class ModelEvaluation:
             logger.info(f"Saved confusion matrix plot to {cm_plot_path}")
             
             # B. ROC Curve plot
-            fpr, tpr, _ = roc_curve(y_test, y_prob)
+            fpr, tpr, _ = roc_curve(y_malignant, y_prob)
             plt.figure(figsize=(6, 5))
             plt.plot(fpr, tpr, color="darkorange", lw=2, label=f"ROC Curve (AUC = {auc:.4f})")
             plt.plot([0, 1], [0, 1], color="navy", lw=2, linestyle="--")
@@ -115,6 +117,7 @@ class ModelEvaluation:
             is_model_accepted = bool(acc >= acceptance_threshold)
             
             metrics_report = {
+                "positive_class": "Malignant (0)",
                 "accuracy": acc,
                 "precision": prec,
                 "recall": rec,
